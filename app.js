@@ -1048,9 +1048,10 @@
       v.className = "vale";
       v.innerHTML = `<div class="vale-etiqueta">Vale por</div><p class="vale-titulo"></p>`;
       $(".vale-titulo", v).textContent = dia.titulo || "";
-      frag.appendChild(v);
+      // Sin título: la imagen ya es el vale (p. ej. uno ilustrado) y no se repite el cupón
+      if (dia.titulo) frag.appendChild(v);
       if (dia.pista) frag.appendChild(pistas(dia));
-      if (src) frag.appendChild(foto(src, dia.titulo));
+      if (src) frag.appendChild(foto(src, dia.titulo || dia.alt || "Vale"));
       if (texto) frag.appendChild(parrafo(texto));
       if (dia.descarga) frag.appendChild(botonDescarga(dia.descarga));
       return frag;
