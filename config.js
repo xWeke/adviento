@@ -48,7 +48,8 @@ window.CONFIG = {
   dias: {
     1:  { tipo: "vale",    titulo: "una caja de Schoko-Bons", src: "assets/dia1.webp",
           texto: "¿Dónde está escondido? Adivina…\n\nViajo con Adrián a cada destino,\nguardo su cepillo y su perfume fino.\nAhora espero quieto sin salir de casa:\nábreme y verás qué pasa." },
-    2:  { tipo: "vale",    titulo: "una vela", src: "assets/dia2.webp" },
+    2:  { tipo: "vale",    titulo: "una vela", src: "assets/dia2.webp",
+          texto: "¿Dónde está escondido? Adivina…\n\nTengo la boca de cristal y jamás he dicho palabra;\nlo que me das cambia de piel mientras tu espera se alarga.\nHoy mi olor no te llamará y mi luz no se va a encender:\nguardo una llama pequeñita que solo tú harás arder." },
     3:  { tipo: "cancion", titulo: "Nuestra canción", texto: "Ponla alto.", src: "" },
     4:  { tipo: "vale",    titulo: "un desayuno en la cama", texto: "Canjeable cualquier domingo." },
     5:  { tipo: "vale",    titulo: "una copa", src: "assets/dia5.webp" },
