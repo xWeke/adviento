@@ -51,7 +51,7 @@ window.CONFIG = {
     2:  { tipo: "vale",    titulo: "una vela", src: "assets/dia2.webp",
           texto: "¿Dónde está escondido? Adivina…\n\nTengo la boca de cristal y jamás he dicho palabra;\nlo que me das cambia de piel mientras tu espera se alarga.\nHoy mi olor no te llamará y mi luz no se va a encender:\nguardo una llama pequeñita que solo tú harás arder." },
     3:  { tipo: "vale",    titulo: "tres Ferrero Rocher", src: "assets/dia3.webp",
-          texto: "¿Dónde está escondido? Adivina…\n\nUna vez guardé algo que dio la vuelta a tu dedo;\nahora estoy vacía, pero en tu recuerdo me quedo.\nDicen que quien me abre deja escapar todos los males;\ntú ábreme sin miedo: hoy guardo tres soles iguales." },
+          texto: "¿Dónde está escondido? Adivina…\n\nSoy pequeña y guardaba un secreto que ya no está en mí;\nlo que dormía en mi almohada hoy brilla cerca de ti.\nUna vez me abriste con nervios y sonreíste al mirar;\nvuelve a abrirme como entonces: algo dulce te va a esperar." },
     4:  { tipo: "vale",    titulo: "un desayuno en la cama", texto: "Canjeable cualquier domingo." },
     5:  { tipo: "vale",    titulo: "una copa", src: "assets/dia5.webp" },
     6:  { tipo: "texto",   titulo: "Día 6", texto: "Contenido pendiente." },
