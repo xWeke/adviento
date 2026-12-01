@@ -54,7 +54,7 @@ window.CONFIG = {
           texto: "¿Dónde está escondido? Adivina…\n\nSoy pequeña y guardaba un secreto que ya no está en mí;\nlo que dormía en mi almohada hoy brilla cerca de ti.\nUna vez me abriste con nervios y sonreíste al mirar;\nvuelve a abrirme como entonces: algo dulce te va a esperar." },
     4:  { tipo: "vale",    titulo: "una caja de Happy Hippo", src: "assets/dia4.webp",
           texto: "¿Dónde está escondido? Adivina…\n\nSalgo y entro sin dar un paso, siempre en la misma pared;\nguardo lo que Adrián se pone primero y que nadie llega a ver.\nLo íntimo vive en mí, doblado y en fila, cada día;\nmete la mano sin vergüenza: hoy hay algo dulce en mi compañía." },
-    5:  { tipo: "vale",    titulo: "una copa", src: "assets/dia5.webp" },
+    5:  { tipo: "vale",    titulo: "una copa para gastar estas vacaciones", src: "assets/dia5.webp" },
     6:  { tipo: "texto",   titulo: "Día 6", texto: "Contenido pendiente." },
     7:  { tipo: "texto",   titulo: "Día 7", texto: "Contenido pendiente." },
     8:  { tipo: "texto",   titulo: "Día 8", texto: "Contenido pendiente." },
