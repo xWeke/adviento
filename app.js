@@ -1002,6 +1002,16 @@
     return img;
   }
 
+  // Enlace para guardar el vale (imagen a tamaño completo) en el móvil u ordenador
+  function botonDescarga(url) {
+    const a = document.createElement("a");
+    a.className = "pista-mas descargar";
+    a.href = url;
+    a.download = url.split("/").pop().split("?")[0];
+    a.textContent = "Descargar vale";
+    return a;
+  }
+
   function idYoutube(url) {
     const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
     return m ? m[1] : null;
@@ -1042,6 +1052,7 @@
       if (dia.pista) frag.appendChild(pistas(dia));
       if (src) frag.appendChild(foto(src, dia.titulo));
       if (texto) frag.appendChild(parrafo(texto));
+      if (dia.descarga) frag.appendChild(botonDescarga(dia.descarga));
       return frag;
     }
 

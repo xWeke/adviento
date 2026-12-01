@@ -935,6 +935,7 @@ body.en-calendario .aurora { opacity: 1; }
   cursor: pointer;
 }
 .pista-mas:hover { filter: brightness(0.94); }
+.descargar { justify-self: center; text-decoration: none; }
 
 .vale-etiqueta {
   font-size: 11px;
