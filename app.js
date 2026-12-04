@@ -1012,6 +1012,17 @@
     return a;
   }
 
+  // Botón a otra web (se abre en pestaña nueva para no perder el calendario)
+  function botonEnlace(url, texto) {
+    const a = document.createElement("a");
+    a.className = "pista-mas descargar enlace-dia";
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = texto || "Abrir";
+    return a;
+  }
+
   function idYoutube(url) {
     const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
     return m ? m[1] : null;
@@ -1123,6 +1134,7 @@
       : "crema";
     const cuerpo = $(".modal-cuerpo", modal);
     cuerpo.replaceChildren(construirContenido(dia));
+    if (dia.enlace) cuerpo.appendChild(botonEnlace(dia.enlace, dia.boton));
 
     modal.showModal();
     document.body.classList.add("bloqueado-scroll");

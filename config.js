@@ -42,6 +42,8 @@ window.CONFIG = {
   //   - "cancion" → { titulo, texto, src: enlace de Spotify (track/album/playlist) }
   //   - "vale"    → { titulo: lo que regalas (sale tras «VALE POR»), texto: condiciones, src: foto opcional }
   //  "texto" es opcional en todos los tipos.
+  //  Botón a otra web (cualquier tipo): enlace: "https://…", boton: "Texto del botón".
+  //  Vale con imagen descargable: descarga: "assets/….jpg". Vale sin titulo: solo la imagen.
   //  Regalo escondido: añade pista: "…" (sale debajo) y, si quieres, pista2: "…"
   //  (más fácil, tras el botón «¿Necesitas otra pista?»).
   // ----------------------------------------------------------
@@ -72,7 +74,8 @@ window.CONFIG = {
     16: { tipo: "texto",   titulo: "Día 16", texto: "Contenido pendiente." },
     17: { tipo: "texto",   titulo: "Día 17", texto: "Contenido pendiente." },
     18: { tipo: "texto",   titulo: "Día 18", texto: "Contenido pendiente." },
-    19: { tipo: "texto",   titulo: "¡Feliz cumpleaños, Andrea!", texto: "Aquí irá tu sorpresa de cumpleaños." },
+    19: { tipo: "texto",   titulo: "¡Feliz cumpleaños, Andrea!", texto: "Hoy tu regalo está al otro lado de este botón.",
+          enlace: "https://xweke.github.io/regalo/", boton: "Abrir mi regalo" },
     20: { tipo: "texto",   titulo: "Día 20", texto: "Contenido pendiente." },
     21: { tipo: "texto",   titulo: "Día 21", texto: "Contenido pendiente." },
     22: { tipo: "texto",   titulo: "Día 22", texto: "Contenido pendiente." },
