@@ -76,7 +76,7 @@ window.CONFIG = {
           texto: "¿Dónde está escondido? Adivina…\n\nSomos círculos negros que guardan canciones dormidas;\ngiramos bajo una aguja y nunca nos hace heridas.\nVivimos de pie y en fila, cada uno en su cartón;\nentre dos de nosotros se esconde un gruñón con corazón." },
     15: { tipo: "vale",    titulo: "un Kinder Bueno White", src: "assets/dia15.webp?v=4",
           texto: "¿Dónde está escondido? Adivina…\n\nSoy rojo como Papá Noel y mullido como un edredón;\nabrazo a quien te escribe cuando el frío aprieta un montón.\nMe llamo igual que la cara de la montaña más helada;\nmete la mano en mi bolsillo: algo bueno y blanco espera tu llegada." },
-    16: { tipo: "texto",   titulo: "Día 16", texto: "Contenido pendiente." },
+    16: { tipo: "vale",    titulo: "una bolsa de Maltesers", src: "assets/dia16.webp?v=1" },
     17: { tipo: "texto",   titulo: "Día 17", texto: "Contenido pendiente." },
     18: { tipo: "texto",   titulo: "Día 18", texto: "Contenido pendiente." },
     19: { tipo: "texto",   titulo: "¡Feliz cumpleaños, Andrea!", texto: "Hoy tu regalo está al otro lado de este botón.",
