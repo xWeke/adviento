@@ -87,7 +87,7 @@ window.CONFIG = {
     20: { tipo: "vale",    alt: "Vale por un plan sorpresa: una cita diferente", src: "assets/dia20.webp", descarga: "assets/vale-plan.jpg" },
     21: { tipo: "vale",    titulo: "una bolsa de Nocilla Booms", src: "assets/dia21.webp?v=1",
           texto: "¿Dónde está escondido? Adivina…\n\nNadie me quiere abrir y vivo siempre en un rincón;\nlo que ya te has puesto viene a mí sin ninguna ilusión.\nMe trago calcetines y camisetas y no los pienso lavar;\nhoy, debajo de todo eso, hay galletas a punto de explotar." },
-    22: { tipo: "vale",    titulo: "unas horquillas de reno", src: "assets/dia22.webp?v=1",
+    22: { tipo: "vale",    titulo: "unas horquillas de reno", src: "assets/dia22.webp?v=2",
           texto: "¿Dónde está escondido? Adivina…\n\nTengo una cruz pintada y no soy ninguna capilla;\nguardo tiritas y jarabes, y alguna que otra pastilla.\nMe buscas cuando algo duele, con prisa y cara de pena;\nhoy no curo nada: guardo unos renos para tu melena." },
     23: { tipo: "texto",   titulo: "Día 23", texto: "Contenido pendiente." },
     24: { tipo: "texto",   titulo: "Nochebuena", texto: "La sorpresa final." },
