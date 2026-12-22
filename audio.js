@@ -3,6 +3,7 @@
 //   · Sonido.llamar()   → nudillos en la puerta (grabación real; si falla, sintetizados)
 //   · Sonido.abrir()    → crujido de bisagra + pestillo
 //   · Sonido.confeti()  → dos lanzaconfeti + brillo de campanitas (día del cumpleaños)
+//   · Sonido.nochebuena() → temblor creciente + golpe, whoosh y campanas (día 24)
 //   · Sonido.musica     → caja de música navideña (o un mp3 propio, ver config.js)
 // ============================================================
 window.Sonido = (() => {
@@ -284,6 +285,130 @@ window.Sonido = (() => {
     lfo.start(ini);
     o.stop(ini + dur + 0.05);
     lfo.stop(ini + dur + 0.05);
+  }
+
+  // ----------------------------------------------------------
+  //  Nochebuena: retumbo + traqueteo creciente mientras la casilla tiembla (TEMBLOR s) y,
+  //  al abrirse, golpe suave + whoosh + acorde de campanitas con eco. Se programa entero
+  //  en el toque (el iPhone no deja arrancar sonido después). Respeta el silencio.
+  // ----------------------------------------------------------
+  function nochebuena(TEMBLOR = 2.1) {
+    if (silenciada || !listo()) return;
+    agacharMusica(0.15, TEMBLOR + 3.5);
+    const t = ctx.currentTime + 0.03;
+    const fin = t + TEMBLOR;
+    const salida = ctx.createGain();
+    salida.gain.value = 0.9;
+    salida.connect(ctx.destination);
+    // Eco largo para las campanas
+    const sala = ctx.createConvolver();
+    sala.buffer = impulso(2.8, 2.5);
+    const mojado = ctx.createGain();
+    mojado.gain.value = 0.45;
+    sala.connect(mojado).connect(salida);
+
+    // 1) Retumbo grave: ruido muy filtrado que crece
+    const rr = ctx.createBufferSource();
+    rr.buffer = ruido(TEMBLOR + 0.3);
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(90, t);
+    lp.frequency.linearRampToValueAtTime(190, fin);
+    const gr = ctx.createGain();
+    gr.gain.setValueAtTime(0.0001, t);
+    gr.gain.exponentialRampToValueAtTime(0.9, fin - 0.05);
+    gr.gain.exponentialRampToValueAtTime(0.0001, fin + 0.25);
+    rr.connect(lp).connect(gr).connect(salida);
+    rr.start(t);
+    rr.stop(fin + 0.3);
+
+    // 2) Traqueteo: ruido de madera troceado en golpecitos, cada vez más seguidos y fuertes
+    let ti = t + 0.05;
+    while (ti < fin - 0.02) {
+      const p = (ti - t) / TEMBLOR; // 0 → 1
+      const r = ctx.createBufferSource();
+      r.buffer = ruido(0.05);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = azar(380, 700);
+      bp.Q.value = 3;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, ti);
+      g.gain.exponentialRampToValueAtTime(0.05 + p * p * 0.5, ti + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, ti + 0.045);
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (pan) { pan.pan.value = azar(-0.25, 0.25); r.connect(bp).connect(g).connect(pan).connect(salida); }
+      else r.connect(bp).connect(g).connect(salida);
+      r.start(ti);
+      r.stop(ti + 0.06);
+      ti += (0.13 - p * 0.085) * azar(0.75, 1.25); // de ~8 a ~22 golpes por segundo
+    }
+
+    // 3) Tensión: brillo agudo que sube de tono y de volumen
+    [1, 1.5].forEach((mult) => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(520 * mult, t);
+      o.frequency.exponentialRampToValueAtTime(1180 * mult, fin);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(mult === 1 ? 0.045 : 0.02, fin - 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, fin + 0.08);
+      o.connect(g).connect(salida);
+      g.connect(sala);
+      o.start(t);
+      o.stop(fin + 0.1);
+    });
+
+    // 4) Apertura: golpe suave y grave
+    const a = fin + 0.12;
+    const ob = ctx.createOscillator();
+    ob.frequency.setValueAtTime(95, a);
+    ob.frequency.exponentialRampToValueAtTime(38, a + 0.6);
+    const gb = ctx.createGain();
+    gb.gain.setValueAtTime(0.0001, a);
+    gb.gain.exponentialRampToValueAtTime(0.55, a + 0.02);
+    gb.gain.exponentialRampToValueAtTime(0.0001, a + 0.8);
+    ob.connect(gb).connect(salida);
+    ob.start(a);
+    ob.stop(a + 0.85);
+
+    // 5) Whoosh: ruido con filtro que barre hacia arriba
+    const rw = ctx.createBufferSource();
+    rw.buffer = ruido(1.4);
+    const bw = ctx.createBiquadFilter();
+    bw.type = "bandpass";
+    bw.Q.value = 0.8;
+    bw.frequency.setValueAtTime(400, a);
+    bw.frequency.exponentialRampToValueAtTime(5000, a + 1.1);
+    const gw = ctx.createGain();
+    gw.gain.setValueAtTime(0.0001, a);
+    gw.gain.exponentialRampToValueAtTime(0.35, a + 0.25);
+    gw.gain.exponentialRampToValueAtTime(0.0001, a + 1.3);
+    rw.connect(bw).connect(gw).connect(salida);
+    gw.connect(sala);
+    rw.start(a);
+    rw.stop(a + 1.4);
+
+    // 6) Campanitas: acorde arpegiado (re mayor con novena) que brilla y se queda sonando
+    const notas = [587, 740, 880, 1175, 1319, 1480, 1760, 2349];
+    notas.forEach((f, i) => {
+      const tn = a + 0.05 + i * 0.07;
+      [1, 2.76, 5.4].forEach((mult, k) => {
+        const o = ctx.createOscillator();
+        o.type = "sine";
+        o.frequency.value = f * mult;
+        const g = ctx.createGain();
+        const vol = [0.09, 0.025, 0.008][k] * (1 - i * 0.05);
+        g.gain.setValueAtTime(0.0001, tn);
+        g.gain.exponentialRampToValueAtTime(vol, tn + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, tn + [2.6, 0.9, 0.35][k]);
+        o.connect(g).connect(salida);
+        g.connect(sala);
+        o.start(tn);
+        o.stop(tn + 2.7);
+      });
+    });
   }
 
   // ----------------------------------------------------------
@@ -671,6 +796,7 @@ window.Sonido = (() => {
     llamar,
     abrir,
     confeti,
+    nochebuena,
     preparar,
     musica: {
       iniciar: arrancar,

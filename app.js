@@ -199,7 +199,7 @@
           giro = `--giro:${t.toFixed(1)}s;--giro-retraso:${(-azar(0, t)).toFixed(1)}s;` +
             `--giro-sentido:${Math.random() < 0.5 ? "normal" : "reverse"};`;
         }
-        s.className = g.cristal ? "copo cristal" : "copo";
+        s.className = (g.cristal ? "copo cristal" : "copo") + (g.clase ? ` ${g.clase}` : "");
         s.style.cssText =
           `left:${azar(0, 100)}%;top:0;width:${tam}px;height:${tam}px;opacity:${g.op};` +
           `--ax:${azar(...g.ax).toFixed(1)}px;--deriva:${azar(-40, 40).toFixed(1)}px;${giro}` +
@@ -832,6 +832,100 @@
     p.el.querySelector(".marca")?.addEventListener("animationend", () => p.el.classList.remove("recien-abierta"), { once: true });
   }
 
+  // Destello dorado de Nochebuena: un resplandor de borde difuso que nace de la casilla y
+  // sobreexpone la pantalla (mezcla "screen": aclara lo de debajo, no lo tapa), más un estallido
+  // de chispas. Va en un popover (capa superior); al abrirse la tarjeta se vuelve a mostrar para
+  // quedar por encima del <dialog> y el resplandor se apaga dejándola a la vista.
+  function destelloOro(el) {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const popover = !!HTMLElement.prototype.showPopover;
+    const cont = document.createElement("div");
+    cont.className = "estallido";
+    cont.setAttribute("aria-hidden", "true");
+    if (popover) cont.setAttribute("popover", "manual");
+
+    const luz = document.createElement("div");
+    luz.className = "estallido-luz";
+    Object.assign(luz.style, { left: `${x}px`, top: `${y}px` });
+    cont.appendChild(luz);
+    const centrar = "translate(-50%, -50%)";
+    luz.animate(
+      [
+        { transform: `${centrar} scale(0.03)`, opacity: 0 },
+        { transform: `${centrar} scale(0.25)`, opacity: 1, offset: 0.35 },
+        { transform: `${centrar} scale(1)`, opacity: 1 },
+      ],
+      { duration: 1000, delay: 120, easing: "cubic-bezier(0.3, 0.6, 0.35, 1)", fill: "both" }
+    );
+
+    // Chispas: salen disparadas en todas direcciones, frenan y se apagan
+    const lado = Math.min(window.innerWidth, window.innerHeight);
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement("span");
+      c.className = "estallido-chispa";
+      const tam = azar(3, 8);
+      Object.assign(c.style, { left: `${x}px`, top: `${y}px`, width: `${tam}px`, height: `${tam}px` });
+      cont.appendChild(c);
+      const ang = azar(0, Math.PI * 2);
+      const dist = lado * azar(0.25, 0.65);
+      const dx = Math.cos(ang) * dist;
+      const dy = Math.sin(ang) * dist + lado * 0.08; // caen un poco al final
+      c.animate(
+        [
+          { transform: `${centrar} translate(0, 0) scale(1.4)`, opacity: 0 },
+          { transform: `${centrar} translate(${dx * 0.15}px, ${dy * 0.15 - lado * 0.04}px) scale(1.2)`, opacity: 1, offset: 0.12 },
+          { transform: `${centrar} translate(${dx}px, ${dy}px) scale(0.3)`, opacity: 0 },
+        ],
+        { duration: azar(1100, 1700), delay: azar(150, 320), easing: "cubic-bezier(0.15, 0.7, 0.3, 1)", fill: "both" }
+      );
+    }
+
+    document.body.appendChild(cont);
+    if (popover) cont.showPopover();
+    else cont.style.zIndex = "60";
+
+    return {
+      lleno: esperar(950),
+      fundir() {
+        // Volver a mostrarlo lo pone encima del <dialog> recién abierto (sin pintar entre medias)
+        if (popover) { cont.hidePopover(); cont.showPopover(); }
+        luz
+          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, easing: "cubic-bezier(0.3, 0, 0.4, 1)", fill: "forwards" })
+          .finished.catch(() => {})
+          .then(() => esperar(600))
+          .then(() => { cont.hidePopover?.(); cont.remove(); });
+      },
+    };
+  }
+
+  // ~2 s de temblor creciente (como si algo empujase desde dentro) con un halo dorado que
+  // aumenta; acaba en el punto de más intensidad y ahí se abre la puertecita
+  function temblarAntesDeAbrir(el) {
+    const DUR = 2100;
+    const pasos = 42;
+    const fotogramas = [];
+    for (let i = 0; i <= pasos; i++) {
+      const t = i / pasos;
+      const fuerza = t * t; // empieza suave y va a más
+      const lado = i % 2 ? 1 : -1;
+      const dx = i === pasos ? 0 : lado * (1 + fuerza * 6) * azar(0.6, 1);
+      const dy = i === pasos ? 0 : azar(-1, 1) * fuerza * 3;
+      const giro = i === pasos ? 0 : lado * fuerza * 2.2 * azar(0.5, 1);
+      const escala = 1 + fuerza * 0.05;
+      fotogramas.push({
+        transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${giro.toFixed(2)}deg) scale(${escala.toFixed(3)})`,
+        boxShadow: `0 0 ${(8 + fuerza * 60).toFixed(0)}px ${(fuerza * 14).toFixed(0)}px rgba(246, 215, 124, ${(0.15 + fuerza * 0.7).toFixed(2)})`,
+      });
+    }
+    el.style.zIndex = "5"; // el halo por encima de las casillas vecinas
+    return el
+      .animate(fotogramas, { duration: DUR, easing: "linear" })
+      .finished.catch(() => {})
+      .then(() => { el.style.zIndex = ""; });
+  }
+
   async function pulsarCasilla(el, n) {
     if (!el.classList.contains("visible") || abriendoDia || modal.open) return;
     if (!disponible(n)) {
@@ -848,15 +942,26 @@
     abriendoDia = true;
     // Día con confeti: preparar el audio AHORA, dentro del toque (el iPhone no deja después)
     if (el.classList.contains("gran-dia")) Sonido.preparar();
+    // Nochebuena: la caja tiembla cada vez más fuerte y se le escapa luz antes de abrirse
+    if (el.classList.contains("nochebuena")) {
+      Sonido.preparar(); // dentro del toque (iPhone)
+      Sonido.nochebuena(2.1); // mismo tiempo que el temblor
+      await temblarAntesDeAbrir(el);
+    }
     abrirPuertecita(el); // antes de marcarla: la hoja es la casilla sin abrir
     marcarAbierto(n);
     el.classList.add("abierta");
     // La tarjeta sale de la luz cuando la puerta va por la mitad (y con su foto ya lista;
     // si la red va lenta, como mucho se espera 1,5 s más)
     const cargaFoto = precargarFoto(n);
-    if (puertecita) await esperar(380);
+    // Nochebuena: destello dorado que nace de la casilla y llena la pantalla; la tarjeta
+    // aparece debajo cuando ya está todo dorado
+    const destello = el.classList.contains("nochebuena") ? destelloOro(el) : null;
+    if (destello) await destello.lleno;
+    else if (puertecita) await esperar(380);
     await Promise.race([cargaFoto, esperar(1500)]);
     abrirModal(n, el);
+    destello?.fundir();
     // Cumpleaños: confeti cuando la tarjeta termina de salir
     if (el.classList.contains("gran-dia")) setTimeout(Confeti.lanzar, 280);
     abriendoDia = false;
@@ -1068,6 +1173,8 @@
       return frag;
     }
 
+    if (tipo === "final") return contenidoFinal(dia);
+
     if (texto) frag.appendChild(parrafo(texto));
 
     if (tipo === "foto") {
@@ -1113,6 +1220,81 @@
     return frag;
   }
 
+  // ---- Nochebuena (tipo "final"): resumen de los 23 días y aviso para ir a buscar el regalo ----
+  // Las casillas del mosaico entran una a una; el cierre y la llamada, cuando ha entrado la última.
+  function contenidoFinal(dia) {
+    const frag = document.createDocumentFragment();
+    if (dia.texto) frag.appendChild(parrafo(dia.texto));
+    const mosaico = document.createElement("div");
+    mosaico.className = "resumen";
+    let i = 0;
+    for (let n = 1; n < 24; n++) {
+      const d = CFG.dias[n];
+      if (!d) continue;
+      const c = document.createElement("div");
+      c.className = "resumen-dia";
+      c.style.setProperty("--i", i++);
+      if (d.src) {
+        const img = document.createElement("img");
+        img.src = d.src;
+        img.alt = d.titulo || d.alt || `Día ${n}`;
+        img.decoding = "async";
+        c.appendChild(img);
+      } else {
+        const ic = document.createElement("span");
+        ic.className = "resumen-icono";
+        ic.textContent = d.icono || "🎁";
+        c.appendChild(ic);
+      }
+      const num = document.createElement("span");
+      num.className = "resumen-num";
+      num.textContent = n;
+      c.appendChild(num);
+      mosaico.appendChild(c);
+    }
+    frag.appendChild(mosaico);
+    if (dia.cierre) {
+      const p = parrafo(dia.cierre);
+      p.className = "final-cierre";
+      p.style.setProperty("--total", i);
+      frag.appendChild(p);
+    }
+    if (dia.llamada) {
+      const p = parrafo(dia.llamada);
+      p.className = "final-llamada";
+      p.style.setProperty("--total", i);
+      frag.appendChild(p);
+    }
+    return frag;
+  }
+
+  // Escena especial: nieve intensa y destellos dorados por toda la pantalla, por encima de la
+  // postal. Va en un popover para entrar en la capa superior (encima del <dialog> modal).
+  let lluviaFinal = null;
+  function empezarEscenaFinal() {
+    if (lluviaFinal || !HTMLElement.prototype.showPopover) return;
+    lluviaFinal = document.createElement("div");
+    lluviaFinal.className = "lluvia-final";
+    lluviaFinal.setAttribute("popover", "manual");
+    lluviaFinal.setAttribute("aria-hidden", "true");
+    sembrar(lluviaFinal, [
+      { n: 26, tam: [2, 4], dur: [9, 15], op: 0.75, ax: [6, 14] },
+      { n: 16, tam: [5, 8], dur: [6, 10], op: 0.9, ax: [12, 26] },
+      { n: 8, tam: [14, 22], dur: [8, 13], op: 0.75, ax: [16, 32], cristal: true },
+      { n: 22, tam: [4, 7], dur: [7, 12], op: 0.95, ax: [10, 24], clase: "oro" },
+    ]);
+    document.body.appendChild(lluviaFinal);
+    lluviaFinal.showPopover();
+  }
+  function terminarEscenaFinal() {
+    const el = lluviaFinal;
+    if (!el) return;
+    lluviaFinal = null;
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" })
+      .finished.catch(() => {})
+      .then(() => { el.hidePopover?.(); el.remove(); });
+  }
+
   let casillaOrigen = null;
 
   function abrirModal(n, el) {
@@ -1122,6 +1304,8 @@
     const titulo = $(".modal-titulo", modal);
     titulo.textContent = dia.titulo || `Día ${n}`;
     titulo.hidden = dia.tipo === "vale"; // en el vale el cupón ya lo dice todo
+    // Nochebuena acaba con «Ve a buscar a Adrián»: sin firma debajo (sobraba el nombre dos veces)
+    $(".modal-firma", modal).hidden = dia.tipo === "final";
     $(".modal-num", modal).textContent = n;
     // Postal del mismo color que su casilla
     const c = el?.classList;
@@ -1137,6 +1321,7 @@
     if (dia.enlace) cuerpo.appendChild(botonEnlace(dia.enlace, dia.boton));
 
     modal.showModal();
+    if (dia.tipo === "final") empezarEscenaFinal(); // después del modal: así queda por encima
     document.body.classList.add("bloqueado-scroll");
     animarDesdeCasilla(false);
   }
@@ -1191,6 +1376,7 @@
   async function cerrarModal() {
     if (cerrando || !modal.open) return;
     cerrando = true;
+    terminarEscenaFinal();
     await animarDesdeCasilla(true);
     modal.close();
     cerrando = false;
@@ -1198,6 +1384,7 @@
 
   modal.addEventListener("close", async () => {
     modal.classList.remove("cerrando");
+    terminarEscenaFinal(); // por si se cerró sin pasar por cerrarModal
     $(".modal-cuerpo", modal).replaceChildren(); // detiene vídeos/música
     document.body.classList.remove("bloqueado-scroll");
     await cerrarPuertecita();

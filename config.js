@@ -41,6 +41,8 @@ window.CONFIG = {
   //   - "video"   → { titulo, texto, src: "assets/video.mp4" o enlace de YouTube }
   //   - "cancion" → { titulo, texto, src: enlace de Spotify (track/album/playlist) }
   //   - "vale"    → { titulo: lo que regalas (sale tras «VALE POR»), texto: condiciones, src: foto opcional }
+  //   - "final"   → { titulo, texto, cierre, llamada }: Nochebuena. Mosaico con la imagen de
+  //                 cada día anterior (src; si no tiene, su icono), nieve dorada y el aviso final.
   //  "texto" es opcional en todos los tipos.
   //  Botón a otra web (cualquier tipo): enlace: "https://…", boton: "Texto del botón".
   //  Vale con imagen descargable: descarga: "assets/….jpg". Vale sin titulo: solo la imagen.
@@ -80,9 +82,9 @@ window.CONFIG = {
           texto: "¿Dónde está escondido? Adivina…\n\nTengo una ventana sin paisaje y un plato que gira sin bailar;\nno conozco el fuego ni la brasa, y aun así sé calentar.\nCuento hacia atrás muy deprisa y, al llegar a cero, canto «¡pin!»;\nhoy no me enciendas: unas bolitas crujientes esperan por ti." },
     17: { tipo: "vale",    titulo: "una bolsa de Kinder Mini Friends", src: "assets/dia17.webp?v=1",
           texto: "¿Dónde está escondido? Adivina…\n\nVivo pegada a la cama, pero jamás me he acostado;\nsostengo la luz de la noche y el reloj que te despierta enfadado.\nSomos dos hermanas gemelas, una a cada lado del colchón;\nbusca en la de Adrián: unos pingüinos esperan su ocasión." },
-    18: { tipo: "vale",    titulo: "una sorpresa",
+    18: { tipo: "vale",    titulo: "una sorpresa", icono: "🎁",
           texto: "¿Dónde está escondido? Adivina…\n\nGuardo mundos enteros en cajitas de plástico azul;\nhay balones, coches y monstruos, y ninguno sale de mi baúl.\nMe abre Adrián cuando quiere jugar, con el mando preparado;\nhoy, entre sus partidas, hay algo que no es un juego y te ha esperado." },
-    19: { tipo: "texto",   titulo: "¡Feliz cumpleaños, Andrea!", texto: "Hoy tu regalo está al otro lado de este botón.",
+    19: { tipo: "texto",   titulo: "¡Feliz cumpleaños, Andrea!", icono: "🎂", texto: "Hoy tu regalo está al otro lado de este botón.",
           enlace: "https://xweke.github.io/regalo/", boton: "Abrir mi regalo" },
     20: { tipo: "vale",    alt: "Vale por un plan sorpresa: una cita diferente", src: "assets/dia20.webp", descarga: "assets/vale-plan.jpg" },
     21: { tipo: "vale",    titulo: "una bolsa de Nocilla Booms", src: "assets/dia21.webp?v=1",
@@ -91,6 +93,9 @@ window.CONFIG = {
           texto: "¿Dónde está escondido? Adivina…\n\nTengo una cruz pintada y no soy ninguna capilla;\nguardo tiritas y jarabes, y alguna que otra pastilla.\nMe buscas cuando algo duele, con prisa y cara de pena;\nhoy no curo nada: guardo unos renos para tu melena." },
     23: { tipo: "vale",    titulo: "un set de bolígrafos navideños", src: "assets/dia23.webp?v=1",
           texto: "¿Dónde está escondido? Adivina…\n\nMe abres tirando hacia ti y vivo en la cocina;\nguardo tablas lisas donde todo se trocea y se combina.\nSobre ellas cortas el pan, la cebolla y el jamón;\nhoy, entre tabla y tabla, hay bolis que borran cualquier borrón." },
-    24: { tipo: "texto",   titulo: "Nochebuena", texto: "La sorpresa final." },
+    24: { tipo: "final",   titulo: "¡Feliz Nochebuena!",
+          texto: "Veinticuatro puertas y veinticuatro sorpresas. Así ha sido nuestro diciembre:",
+          cierre: "Pero el último regalo no cabe en esta pantalla…",
+          llamada: "Ve a buscar a Adrián." },
   },
 };
