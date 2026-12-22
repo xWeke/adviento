@@ -89,7 +89,8 @@ window.CONFIG = {
           texto: "¿Dónde está escondido? Adivina…\n\nNadie me quiere abrir y vivo siempre en un rincón;\nlo que ya te has puesto viene a mí sin ninguna ilusión.\nMe trago calcetines y camisetas y no los pienso lavar;\nhoy, debajo de todo eso, hay galletas a punto de explotar." },
     22: { tipo: "vale",    titulo: "unas horquillas de reno", src: "assets/dia22.webp?v=2",
           texto: "¿Dónde está escondido? Adivina…\n\nTengo una cruz pintada y no soy ninguna capilla;\nguardo tiritas y jarabes, y alguna que otra pastilla.\nMe buscas cuando algo duele, con prisa y cara de pena;\nhoy no curo nada: guardo unos renos para tu melena." },
-    23: { tipo: "texto",   titulo: "Día 23", texto: "Contenido pendiente." },
+    23: { tipo: "vale",    titulo: "un set de bolígrafos navideños", src: "assets/dia23.webp?v=1",
+          texto: "¿Dónde está escondido? Adivina…\n\nMe abres tirando hacia ti y vivo en la cocina;\nguardo tablas lisas donde todo se trocea y se combina.\nSobre ellas cortas el pan, la cebolla y el jamón;\nhoy, entre tabla y tabla, hay bolis que borran cualquier borrón." },
     24: { tipo: "texto",   titulo: "Nochebuena", texto: "La sorpresa final." },
   },
 };
