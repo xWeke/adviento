@@ -297,9 +297,17 @@ window.Sonido = (() => {
     agacharMusica(0.15, TEMBLOR + 3.5);
     const t = ctx.currentTime + 0.03;
     const fin = t + TEMBLOR;
+    // Compresor a la salida: deja subir mucho el volumen sin que sature
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.knee.value = 8;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.15;
+    comp.connect(ctx.destination);
     const salida = ctx.createGain();
-    salida.gain.value = 0.9;
-    salida.connect(ctx.destination);
+    salida.gain.value = 2.2;
+    salida.connect(comp);
     // Eco largo para las campanas
     const sala = ctx.createConvolver();
     sala.buffer = impulso(2.8, 2.5);
@@ -312,8 +320,9 @@ window.Sonido = (() => {
     rr.buffer = ruido(TEMBLOR + 0.3);
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(90, t);
-    lp.frequency.linearRampToValueAtTime(190, fin);
+    // (sube hasta ~420 Hz: el altavoz del móvil no reproduce los graves de verdad)
+    lp.frequency.setValueAtTime(160, t);
+    lp.frequency.linearRampToValueAtTime(420, fin);
     const gr = ctx.createGain();
     gr.gain.setValueAtTime(0.0001, t);
     gr.gain.exponentialRampToValueAtTime(0.9, fin - 0.05);
@@ -330,11 +339,11 @@ window.Sonido = (() => {
       r.buffer = ruido(0.05);
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = azar(380, 700);
-      bp.Q.value = 3;
+      bp.frequency.value = azar(900, 1800); // tono de madera que sí se oye por el altavoz del móvil
+      bp.Q.value = 2.5;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, ti);
-      g.gain.exponentialRampToValueAtTime(0.05 + p * p * 0.5, ti + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.25 + p * 0.9, ti + 0.004);
       g.gain.exponentialRampToValueAtTime(0.0001, ti + 0.045);
       const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       if (pan) { pan.pan.value = azar(-0.25, 0.25); r.connect(bp).connect(g).connect(pan).connect(salida); }
