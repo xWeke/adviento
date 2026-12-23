@@ -1167,7 +1167,11 @@
       // Sin título: la imagen ya es el vale (p. ej. uno ilustrado) y no se repite el cupón
       if (dia.titulo) frag.appendChild(v);
       if (dia.pista) frag.appendChild(pistas(dia));
-      if (src) frag.appendChild(foto(src, dia.titulo || dia.alt || "Vale"));
+      if (src) {
+        const img = foto(src, dia.titulo || dia.alt || "Vale");
+        if (!dia.titulo) img.className = "vale-imagen"; // puede llevar el borde recortado (transparente)
+        frag.appendChild(img);
+      }
       if (texto) frag.appendChild(parrafo(texto));
       if (dia.descarga) frag.appendChild(botonDescarga(dia.descarga));
       return frag;
@@ -1231,9 +1235,12 @@
     for (let n = 1; n < 24; n++) {
       const d = CFG.dias[n];
       if (!d) continue;
-      const c = document.createElement("div");
+      const c = document.createElement("button");
+      c.type = "button";
       c.className = "resumen-dia";
       c.style.setProperty("--i", i++);
+      c.setAttribute("aria-label", `Ver el día ${n} en grande`);
+      c.addEventListener("click", () => verEnGrande(n));
       if (d.src) {
         const img = document.createElement("img");
         img.src = d.src;
@@ -1266,6 +1273,65 @@
       frag.appendChild(p);
     }
     return frag;
+  }
+
+  // Día 24: al tocar un regalo del mosaico se ve en grande (foto o icono, día y qué era).
+  // Es un popover DENTRO del <dialog>: así queda por encima del modal y sigue siendo
+  // pulsable (lo de fuera del diálogo está bloqueado mientras el modal está abierto).
+  let grande = null;
+  function verEnGrande(n) {
+    const d = CFG.dias[n];
+    if (!d) return;
+    cerrarGrande(true);
+    const capa = document.createElement("div");
+    capa.className = "en-grande";
+    capa.setAttribute("popover", "manual");
+    capa.setAttribute("role", "dialog");
+    capa.setAttribute("aria-label", `Día ${n}`);
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "en-grande-tarjeta";
+    if (d.src) {
+      const img = document.createElement("img");
+      img.src = d.src;
+      img.alt = d.titulo || d.alt || `Día ${n}`;
+      tarjeta.appendChild(img);
+    } else {
+      const ic = document.createElement("span");
+      ic.className = "en-grande-icono";
+      ic.textContent = d.icono || "🎁";
+      tarjeta.appendChild(ic);
+    }
+    const dia = document.createElement("p");
+    dia.className = "en-grande-dia";
+    dia.textContent = `${n} de diciembre`;
+    tarjeta.appendChild(dia);
+    const nombre = d.titulo || d.alt || "";
+    if (nombre) {
+      const t = document.createElement("p");
+      t.className = "en-grande-titulo";
+      t.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+      tarjeta.appendChild(t);
+    }
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "en-grande-cerrar";
+    x.setAttribute("aria-label", "Cerrar");
+    x.textContent = "×";
+    capa.append(tarjeta, x);
+    capa.addEventListener("click", () => cerrarGrande()); // cualquier toque lo cierra
+    modal.appendChild(capa);
+    capa.showPopover();
+    grande = capa;
+    x.focus({ preventScroll: true });
+  }
+  function cerrarGrande(deGolpe = false) {
+    const capa = grande;
+    if (!capa) return false;
+    grande = null;
+    if (deGolpe) { capa.remove(); return true; }
+    capa.classList.add("saliendo");
+    setTimeout(() => capa.remove(), 220);
+    return true;
   }
 
   // Escena especial: nieve intensa y destellos dorados por toda la pantalla, por encima de la
@@ -1385,6 +1451,7 @@
   modal.addEventListener("close", async () => {
     modal.classList.remove("cerrando");
     terminarEscenaFinal(); // por si se cerró sin pasar por cerrarModal
+    cerrarGrande(true);
     $(".modal-cuerpo", modal).replaceChildren(); // detiene vídeos/música
     document.body.classList.remove("bloqueado-scroll");
     await cerrarPuertecita();
@@ -1392,9 +1459,11 @@
   });
   modal.addEventListener("cancel", (e) => {
     e.preventDefault();
+    if (cerrarGrande()) return; // Esc con un regalo en grande: cierra solo ese
     cerrarModal();
   });
   modal.addEventListener("click", (e) => {
+    if (grande) return; // el toque era para cerrar el regalo en grande
     if (e.target === modal) cerrarModal();
   });
   $(".modal-cerrar", modal).addEventListener("click", cerrarModal);

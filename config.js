@@ -86,7 +86,7 @@ window.CONFIG = {
           texto: "¿Dónde está escondido? Adivina…\n\nGuardo mundos enteros en cajitas de plástico azul;\nhay balones, coches y monstruos, y ninguno sale de mi baúl.\nMe abre Adrián cuando quiere jugar, con el mando preparado;\nhoy, entre sus partidas, hay algo que no es un juego y te ha esperado." },
     19: { tipo: "texto",   titulo: "¡Feliz cumpleaños, Andrea!", icono: "🎂", texto: "Hoy tu regalo está al otro lado de este botón.",
           enlace: "https://xweke.github.io/regalo/", boton: "Abrir mi regalo" },
-    20: { tipo: "vale",    alt: "Vale por un plan sorpresa: una cita diferente", src: "assets/dia20.webp", descarga: "assets/vale-plan.jpg" },
+    20: { tipo: "vale",    alt: "Vale por un plan sorpresa: una cita diferente", src: "assets/dia20.webp?v=2", descarga: "assets/vale-plan.jpg?v=2" },
     21: { tipo: "vale",    titulo: "una bolsa de Nocilla Booms", src: "assets/dia21.webp?v=1",
           texto: "¿Dónde está escondido? Adivina…\n\nNadie me quiere abrir y vivo siempre en un rincón;\nlo que ya te has puesto viene a mí sin ninguna ilusión.\nMe trago calcetines y camisetas y no los pienso lavar;\nhoy, debajo de todo eso, hay galletas a punto de explotar." },
     22: { tipo: "vale",    titulo: "unas horquillas de reno", src: "assets/dia22.webp?v=2",
