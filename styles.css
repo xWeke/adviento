@@ -292,6 +292,93 @@ body.en-calendario .aurora { opacity: 1; }
   50% { opacity: 1; }
 }
 
+/* Despedida (desde el 25 de diciembre): mensaje sobre la portada (mostrarDespedida en app.js) */
+.despedida {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at center, rgba(4, 30, 16, 0.55), rgba(2, 14, 8, 0.82));
+  animation: despedida-entra 0.6s ease-out both;
+}
+.despedida.saliendo { animation: despedida-sale 0.4s ease-in both; }
+.despedida-tarjeta {
+  width: min(440px, 100%);
+  padding: 34px 26px 26px;
+  border-radius: 18px;
+  text-align: center;
+  color: var(--texto);
+  background: linear-gradient(160deg, #7c1d2f 0%, #4a0f1a 100%);
+  border: 1px solid rgba(246, 215, 124, 0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 6px rgba(246, 215, 124, 0.08);
+  animation: despedida-tarjeta 0.7s cubic-bezier(0.2, 0.7, 0.3, 1.2) 0.15s both;
+}
+.despedida-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--oro-1);
+}
+.despedida-titulo {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(30px, 8vw, 40px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.despedida-texto {
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto-suave);
+  text-wrap: pretty;
+}
+.despedida-firma {
+  margin: 14px 0 22px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--oro-1);
+}
+.despedida-boton {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  color: #3a1208;
+  background: linear-gradient(140deg, #f8e3a0 0%, var(--oro-1) 40%, #e7b955 75%, #d29f3e 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.despedida-boton:active { transform: scale(0.98); }
+.despedida-puerta {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--texto-suave);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.despedida-boton:focus-visible,
+.despedida-puerta:focus-visible { outline: 3px solid var(--oro-1); outline-offset: 3px; }
+@keyframes despedida-entra { from { opacity: 0; } }
+@keyframes despedida-sale { to { opacity: 0; } }
+@keyframes despedida-tarjeta { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+
 .saltar {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));

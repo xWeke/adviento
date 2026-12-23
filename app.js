@@ -478,6 +478,59 @@
   pintarCuenta();
   if (puertaCerrada) relojCuenta = setInterval(pintarCuenta, 1000);
 
+  // ------------------------------------------------------------
+  //  Despedida: desde el 25 de diciembre, al abrir la web sale un mensaje sobre la
+  //  portada con el botón para volver a entrar al calendario (sin la intro)
+  // ------------------------------------------------------------
+  function mostrarDespedida() {
+    const txt = CFG.despedida || {};
+    const capa = document.createElement("div");
+    capa.className = "despedida";
+    capa.setAttribute("role", "dialog");
+    capa.setAttribute("aria-modal", "true");
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "despedida-tarjeta";
+    const kicker = document.createElement("p");
+    kicker.className = "despedida-kicker";
+    kicker.textContent = `Diciembre ${CFG.anio}`;
+    const h = document.createElement("h2");
+    h.className = "despedida-titulo";
+    h.textContent = txt.titulo || "¡Hasta el año que viene!";
+    tarjeta.append(kicker, h);
+    if (txt.texto) {
+      const p = document.createElement("p");
+      p.className = "despedida-texto";
+      p.textContent = txt.texto;
+      tarjeta.appendChild(p);
+    }
+    const firma = document.createElement("p");
+    firma.className = "despedida-firma";
+    firma.textContent = `— ${CFG.de}`;
+    const entrarBtn = document.createElement("button");
+    entrarBtn.type = "button";
+    entrarBtn.className = "despedida-boton";
+    entrarBtn.textContent = txt.boton || "Volver a entrar al calendario";
+    const puertaBtn = document.createElement("button");
+    puertaBtn.type = "button";
+    puertaBtn.className = "despedida-puerta";
+    puertaBtn.textContent = "Ver la puerta";
+    tarjeta.append(firma, entrarBtn, puertaBtn);
+    capa.appendChild(tarjeta);
+    $("#portada").appendChild(capa);
+
+    const quitar = () => {
+      capa.classList.add("saliendo");
+      setTimeout(() => capa.remove(), 400);
+    };
+    entrarBtn.addEventListener("click", () => {
+      Sonido.desbloquear(); // dentro del toque: así la música puede arrancar (iPhone)
+      quitar();
+      mostrarCalendario();
+    });
+    puertaBtn.addEventListener("click", quitar);
+  }
+  if (ahora() >= fechaDia(25)) mostrarDespedida();
+
   // Si llama antes de tiempo, la puerta solo tiembla
   let avisoCerrada = 0;
   function llamarAntesDeTiempo() {

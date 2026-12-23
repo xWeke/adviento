@@ -30,6 +30,14 @@ window.CONFIG = {
   // con lazo y el 24 la granate con gorro de Papá Noel (su aspecto va en DISPOSICION, app.js).
   especiales: { 19: "Tu cumpleaños", 24: "Nochebuena" },
 
+  // Desde el 25 de diciembre, al abrir la web sale este mensaje encima de la portada,
+  // con un botón para volver a entrar al calendario (y otro para ver la puerta).
+  despedida: {
+    titulo: "¡Hasta el año que viene!",
+    texto: "Las 24 puertas ya están abiertas. Gracias por dejarme llenar tu diciembre de pequeñas sorpresas. Te amo.",
+    boton: "Volver a entrar al calendario",
+  },
+
   // Clave del modo prueba: abre la web con ?preview=CLAVE para ver todos los días.
   // Añade &hoy=2026-12-05 para simular una fecha concreta.
   clavePreview: "adrian-prueba",
