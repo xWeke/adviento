@@ -50,7 +50,7 @@ window.CONFIG = {
   //  (más fácil, tras el botón «¿Necesitas otra pista?»).
   // ----------------------------------------------------------
   dias: {
-    1:  { tipo: "vale",    titulo: "una caja de Schoko-Bons", src: "assets/dia1.webp",
+    1:  { tipo: "vale",    titulo: "una bolsa de Schoko-Bons", src: "assets/dia1.webp",
           texto: "¿Dónde está escondido? Adivina…\n\nViajo con Adrián a cada destino,\nguardo su cepillo y su perfume fino.\nAhora espero quieto sin salir de casa:\nábreme y verás qué pasa." },
     2:  { tipo: "vale",    titulo: "una vela", src: "assets/dia2.webp",
           texto: "¿Dónde está escondido? Adivina…\n\nTengo la boca de cristal y jamás he dicho palabra;\nlo que me das cambia de piel mientras tu espera se alarga.\nHoy mi olor no te llamará y mi luz no se va a encender:\nguardo una llama pequeñita que solo tú harás arder." },
