@@ -692,7 +692,13 @@ window.Sonido = (() => {
   let volumenLibre = null; // ¿el navegador deja cambiar el volumen del <audio>?
   let reponer = 0;
 
+  // iPhone/iPad (también iPad con aspecto de Mac): Safari acepta el valor de volume y lo
+  // devuelve al leerlo, pero no lo aplica al sonido. Ahí siempre se usa Web Audio.
+  const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
   function puedeCambiarVolumen(el) {
+    if (esIOS) return false;
     if (volumenLibre === null) {
       const antes = el.volume;
       try { el.volume = 0.5; } catch {}
@@ -712,6 +718,7 @@ window.Sonido = (() => {
     } catch {
       return null;
     }
+    if (!el.paused) el.play().catch(() => {}); // que siga fluyendo tras reconectar
     return volArchivo;
   }
 
@@ -751,16 +758,25 @@ window.Sonido = (() => {
     }
 
     if (!listo()) return;
-    const nodo = el ? ganchoArchivo(el) : bus;
-    if (!nodo) return;
-    const normal = el ? 1 : 0.9; // 0,9 = volumen de la caja de música (arrancarSintetica)
-    const t = ctx.currentTime;
-    const g = nodo.gain;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(normal * nivel, t + 0.25);
-    g.setValueAtTime(normal * nivel, t + mantener);
-    g.linearRampToValueAtTime(normal, t + mantener + 1.8);
+    // Si el AudioContext aún se está reanudando (pasa en el iPhone justo tras el toque),
+    // se espera a que arranque y se baja durante el tiempo que quede.
+    const hasta = performance.now() + mantener * 1000;
+    const aplicar = () => {
+      if (!estado.sonando) return;
+      const nodo = el ? ganchoArchivo(el) : bus;
+      if (!nodo) return;
+      const normal = el ? 1 : 0.9; // 0,9 = volumen de la caja de música (arrancarSintetica)
+      const resto = Math.max(0.3, (hasta - performance.now()) / 1000);
+      const t = ctx.currentTime;
+      const g = nodo.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(normal * nivel, t + 0.25);
+      g.setValueAtTime(normal * nivel, t + resto);
+      g.linearRampToValueAtTime(normal, t + resto + 1.8);
+    };
+    if (ctx.state === "running") aplicar();
+    else ctx.resume().then(aplicar, () => {});
   }
 
   function parar(ms = 1200) {
